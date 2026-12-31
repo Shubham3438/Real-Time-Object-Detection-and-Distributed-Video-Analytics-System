@@ -1,0 +1,8 @@
+experiment/
+node_modules/
+__pycache__/
+.venv/
+runs/
+*.zip
+coco128/
+yolo11n.pt

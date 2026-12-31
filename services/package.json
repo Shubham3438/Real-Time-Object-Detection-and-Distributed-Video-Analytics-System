@@ -1,0 +1,28 @@
+{
+  "name": "services",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "cd .. && python3 integration.py",
+    "build": "esbuild panel.jsx --bundle --minify --outfile=panel.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@nestjs/common": "^12.8.0",
+    "@nestjs/core": "^12.8.0",
+    "@nestjs/platform-express": "^12.8.0",
+    "esbuild": "^0.28.2",
+    "express": "^5.3.0",
+    "kafkajs": "^2.2.4",
+    "prettier": "^3.10.3",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2"
+  }
+}

@@ -1,0 +1,5 @@
+*
+!app.py
+!*.onnx
+!index.html
+!requirements.txt

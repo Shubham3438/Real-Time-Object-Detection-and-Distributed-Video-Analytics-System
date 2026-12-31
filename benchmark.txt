@@ -1,0 +1,2 @@
+416 50 frames, median / p95 ms [32.4  34.51] total detections 324
+640 50 frames, median / p95 ms [78.05 86.34] total detections 302

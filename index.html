@@ -1,0 +1,482 @@
+<!doctype html>
+<meta name="viewport" content="width=device-width,initial-scale=1" /><title>
+  Flow | Video analytics
+</title>
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 4% auto;
+    padding: 0 4%;
+    max-width: 1280px;
+    background: #101518;
+    color: #eef4f3;
+    font: 15px system-ui;
+  }
+  header,
+  nav,
+  article {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  small,
+  footer {
+    color: #a1b1b7;
+    letter-spacing: 1px;
+  }
+  h1 {
+    letter-spacing: -1px;
+  }
+  b {
+    color: #7cf6cc;
+  }
+  button,
+  select,
+  .file {
+    background: #263339;
+    border: 1px solid #394950;
+    padding: 11px 16px;
+    border-radius: 8px;
+    color: white;
+    font: inherit;
+    cursor: pointer;
+  }
+  .file {
+    background: #7cf6cc;
+    color: #102623;
+    font-weight: 600;
+  }
+  main {
+    display: grid;
+    grid-template-columns: 3fr 1fr;
+    gap: 18px;
+    margin: 24px 0;
+  }
+  section,
+  aside {
+    background: #192125;
+    border: 1px solid #304047;
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  aside,
+  article,
+  nav {
+    padding: 18px;
+  }
+  canvas {
+    width: 100%;
+    display: block;
+    background: #090d10;
+  }
+  strong {
+    font-size: 30px;
+    display: block;
+  }
+  p {
+    border-bottom: 1px solid #364449;
+    padding-bottom: 14px;
+  }
+  input {
+    accent-color: #7cf6cc;
+  }
+  footer {
+    line-height: 1.8;
+  }
+  @media (max-width: 780px) {
+    main {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  #phones button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+  }
+  #phones .invite {
+    border: 1px solid #7cf6cc70;
+    color: #7cf6cc;
+    background: #19322f;
+  }
+  #phones a {
+    color: #7cf6cc;
+  }
+  #phones dialog {
+    max-width: min(455px, 95vw);
+    border: 1px solid #35464b;
+    padding: 24px;
+    background: #172126;
+    color: #eef4f3;
+    border-radius: 20px;
+  }
+  #phones dialog::backdrop {
+    background: #050a0edb;
+    backdrop-filter: blur(6px);
+  }
+  #phones dialog h2 {
+    margin: 0;
+    letter-spacing: -0.6px;
+  }
+  #phones p {
+    font-size: 15px;
+    line-height: 1.5;
+    color: #c2cfd4;
+    padding: 0;
+    border: 0;
+  }
+  #phones .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 16px 0;
+  }
+  #phones .actions button {
+    flex: 1;
+    white-space: nowrap;
+  }
+  #phones img {
+    display: block;
+    border-radius: 12px;
+    margin: 16px auto;
+    width: min(236px, 100%);
+  }
+  #phones .close {
+    background: transparent;
+    border: 0;
+    padding: 4px 9px;
+    font-size: 24px;
+    color: #b1c3c9;
+  }
+  #phones .revoke {
+    border-color: #774749;
+    color: #ffadac;
+    background: #37272d;
+  }
+  #phones button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+  #phones .state {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #0b171b;
+    border-radius: 10px;
+    padding: 12px;
+    color: #a0f4d0;
+  }
+  #phones details {
+    color: #a9b9c0;
+    font-size: 14px;
+    line-height: 1.5;
+    cursor: pointer;
+  }
+  #phones .qrtime {
+    text-align: center;
+    font-size: 14px;
+    color: #c3d3d5;
+  }
+  #phones input {
+    width: 100%;
+    border: 1px solid #465f65;
+    border-radius: 6px;
+    background: #0f181d;
+    color: inherit;
+    padding: 10px;
+  }
+  @media (max-width: 600px) {
+    header {
+      gap: 18px;
+    }
+    #phones {
+      margin-bottom: 18px;
+    }
+    h1 {
+      margin-bottom: 0;
+    }
+    .file {
+      display: inline-block;
+      margin-bottom: 6px;
+    }
+  }
+</style>
+<header>
+  <h1><b>▥ Flow</b> / Video analytics</h1>
+  <div id="phones"></div>
+</header>
+<header>
+  <div>
+    <label class="file"
+      >Open video<input id="file" type="file" accept="video/*" hidden
+    /></label>
+    <button id="camera">Use camera</button> <button id="stop">Stop</button>
+  </div>
+  <button id="save">Export CSV ↓</button>
+</header>
+<main>
+  <section>
+    <article>
+      <b id="status">Waiting for video</b><small id="clock">0 frames</small>
+    </article>
+    <canvas width="960" height="540"></canvas>
+    <nav>
+      <label
+        >Model
+        <select id="model">
+          <option value="base">Original</option>
+          <option value="custom">Fine-tuned</option>
+        </select></label
+      ><label
+        ><input id="adaptive" type="checkbox" checked /> Skip still
+        frames</label
+      ><label
+        >Resolution
+        <select id="size">
+          <option>416</option>
+          <option>640</option>
+        </select></label
+      >
+      <label
+        >Confidence
+        <input
+          id="conf"
+          type="range"
+          min="10"
+          max="90"
+          value="35"
+          oninput="this.nextElementSibling.value = this.value + '%'"
+        /><output>35%</output></label
+      >
+    </nav>
+  </section>
+  <aside style="max-height: 620px; overflow: auto">
+    <small>CURRENT FRAME</small>
+    <p>Objects<strong id="count">0</strong></p>
+    <p>Model latency<strong id="latency">—</strong></p>
+    <p>Analysis speed<strong id="rate">—</strong></p>
+    <small>ACTIVE TRACKS</small>
+    <div id="list"></div>
+  </aside>
+</main>
+<section id="panel"></section>
+<footer>
+  Frames go to the connected Python server for analysis. Camera access starts
+  only on request. Export saves the latest 10,000 detections.
+</footer>
+<video muted playsinline hidden></video>
+<script>
+  const $ = (id) => document.getElementById(id),
+    v = document.querySelector("video"),
+    c = document.querySelector("canvas"),
+    ctx = c.getContext("2d");
+  ctx.fillStyle = "#93a7ac";
+  ctx.font = "22px system-ui";
+  ctx.textAlign = "center";
+  ctx.fillText("Open a video or start your camera", 480, 270);
+  let run = 0,
+    tracks = [],
+    log = [],
+    url;
+  function stop() {
+    run++;
+    v.pause();
+    v.srcObject?.getTracks().forEach((t) => t.stop());
+    v.srcObject = null;
+    if (url) URL.revokeObjectURL(url);
+    v.removeAttribute("src");
+    $("status").textContent = "Stopped";
+  }
+  $("stop").onclick = stop;
+  $("file").onchange = (e) => {
+    const f = e.target.files[0];
+    if (f) start(f);
+    e.target.value = "";
+  };
+  $("camera").onclick = () => start();
+  async function start(file) {
+    stop();
+    const token = run;
+    try {
+      if (file) v.src = url = URL.createObjectURL(file);
+      else {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: true,
+        });
+        if (token !== run) {
+          stream.getTracks().forEach((t) => t.stop());
+          return;
+        }
+        v.srcObject = stream;
+      }
+      await v.play();
+      if (token !== run) return;
+      $("status").textContent = "● Analyzing";
+      const frame = document.createElement("canvas");
+      c.width = frame.width = Math.min(960, v.videoWidth);
+      c.height = frame.height = Math.round(
+        (c.width * v.videoHeight) / v.videoWidth,
+      );
+      const g = frame.getContext("2d");
+      const thumb = document.createElement("canvas");
+      thumb.width = 64;
+      thumb.height = 36;
+      const gc = thumb.getContext("2d", { willReadFrequently: true });
+      let previous = null,
+        refresh = -1,
+        skips = 0,
+        settings = "";
+      let n = 0,
+        id = 0,
+        last = -1,
+        begin = performance.now();
+      tracks = [];
+      log = [];
+      while (token === run && !v.ended) {
+        const time = v.currentTime;
+        if (time === last) {
+          await new Promise((r) => requestAnimationFrame(r));
+          continue;
+        }
+        last = time;
+        g.drawImage(v, 0, 0, c.width, c.height);
+        const model = $("model").value;
+        const config = model + $("size").value + $("conf").value;
+        gc.drawImage(frame, 0, 0, 64, 36);
+        const pixels = gc.getImageData(0, 0, 64, 36).data;
+        if (
+          previous &&
+          settings === config &&
+          $("adaptive").checked &&
+          time - refresh < 0.4
+        ) {
+          let changes = 0;
+          for (let j = 0; j < pixels.length; j += 4) {
+            if (
+              Math.max(
+                ...[0, 1, 2].map((k) =>
+                  Math.abs(pixels[j + k] - previous[j + k]),
+                ),
+              ) > 12
+            )
+              changes++;
+          }
+          if (changes < 5) {
+            skips++;
+            await new Promise((r) => requestAnimationFrame(r));
+            continue;
+          }
+        }
+        previous = pixels;
+        refresh = time;
+        settings = config;
+        const body = await new Promise((r) =>
+          frame.toBlob(r, "image/jpeg", 0.86),
+        );
+        const size = $("size").value,
+          threshold = $("conf").value / 100;
+        const res = await fetch(
+          "/detect?model=" +
+            model +
+            "&size=" +
+            size +
+            "&threshold=" +
+            threshold,
+          { method: "POST", body },
+        );
+        if (!res.ok) throw Error("Frame processing failed");
+        const { objects, ms } = await res.json();
+        if (token !== run) return;
+        n++;
+        ctx.drawImage(frame, 0, 0);
+        $("list").replaceChildren();
+        const current = [];
+        for (const o of objects.sort((a, b) => b.score - a.score)) {
+          const [x, y, r, b] = o.box,
+            cx = (x + r) / 2,
+            cy = (y + b) / 2;
+          let best = -1,
+            d = Math.min(0.15, Math.max(0.04, (r - x + b - y) / 3));
+          tracks.forEach((t, i) => {
+            const dist = Math.hypot(cx - t.cx, cy - t.cy);
+            if (t.label === o.label && dist < d) {
+              best = i;
+              d = dist;
+            }
+          });
+          const key = best < 0 ? ++id : tracks.splice(best, 1)[0].key;
+          current.push({ key, cx, cy, label: o.label, n });
+          const title =
+            "#" + key + " " + o.label + " " + Math.round(o.score * 100) + "%";
+          const row = document.createElement("p");
+          row.textContent = title;
+          $("list").append(row);
+          const X = x * c.width,
+            Y = y * c.height;
+          ctx.strokeStyle = ctx.fillStyle = "#7cf6cc";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(X, Y, (r - x) * c.width, (b - y) * c.height);
+          ctx.font = "bold 14px system-ui";
+          const w = ctx.measureText(title).width + 10,
+            L = Math.min(X, c.width - w),
+            T = Math.max(0, Y - 21);
+          ctx.fillRect(L, T, w, 21);
+          ctx.fillStyle = "#102623";
+          ctx.fillText(title, L + 5, T + 16);
+          log.push(
+            [
+              time,
+              key,
+              o.label,
+              o.score,
+              ...o.box,
+              model,
+              size,
+              threshold,
+              ms,
+            ].join(","),
+          );
+        }
+        tracks = current.concat(tracks.filter((t) => n - t.n < 3));
+        if (log.length > 10000) log.splice(0, log.length - 10000);
+        $("count").textContent = objects.length;
+        $("latency").textContent = ms + " ms";
+        $("rate").textContent =
+          ((1000 * n) / (performance.now() - begin)).toFixed(1) + " fps";
+        $("clock").textContent =
+          n + " frames · " + skips + " skipped · " + time.toFixed(1) + " s";
+      }
+      if (token === run) {
+        stop();
+        $("status").textContent = "Complete";
+      }
+    } catch (e) {
+      if (token === run) {
+        stop();
+        $("status").textContent = e.message;
+      }
+    }
+  }
+  $("save").onclick = () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(
+      new Blob(
+        [
+          [
+            "seconds,id,class,confidence,left,top,right,bottom,model,size,threshold,ms",
+            ...log,
+          ].join("\n"),
+        ],
+        { type: "text/csv" },
+      ),
+    );
+    a.download = "flow.csv";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+</script>
